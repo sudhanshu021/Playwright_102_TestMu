@@ -1,0 +1,41 @@
+version: "0.1"
+globalTimeout: 60
+testSuiteTimeout: 30
+testSuiteStep: 30
+
+# These are HyperExecute runner VMs. The browser/OS matrix runs on TestMu AI.
+runson: linux
+matrix:
+  browserProject:
+    - "chrome:latest:Windows 11@lambdatest"
+    - "pw-firefox:latest:macOS Sonoma@lambdatest"
+
+env:
+  LT_USERNAME: ${{ .secrets.LT_USERNAME }}
+  LT_ACCESS_KEY: ${{ .secrets.LT_ACCESS_KEY }}
+  TEST_MESSAGE: "Welcome to TestMu AI"
+
+cacheKey: '{{ checksum "package-lock.json" }}'
+cacheDirectories:
+  - .npm-cache
+
+pre:
+  - npm ci --cache .npm-cache
+
+testSuites:
+  - npm run test:hyperexecute -- --project="$browserProject"
+
+report: true
+partialReports:
+  frameworkName: playwright
+  location: playwright-report
+  type: html
+
+mergeArtifacts: true
+uploadArtifacts:
+  - name: playwright-102-results
+    path:
+      - playwright-report/**
+      - test-results/**
+
+jobLabel: [playwright-102, testmuai, matrix]

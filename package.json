@@ -1,0 +1,20 @@
+{
+  "name": "playwright_101_testmu",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test --project=chromium --project=firefox",
+    "test:chromium": "playwright test --project=chromium",
+    "test:hyperexecute": "playwright test --config=playwright.config.ts",
+    "test:cloud": "node -e \"if (!process.env.LT_USERNAME || !process.env.LT_ACCESS_KEY) throw new Error('Set LT_USERNAME and LT_ACCESS_KEY before running cloud tests')\" && playwright test --project='chrome:latest:Windows 11@lambdatest' --project='pw-firefox:latest:macOS Sonoma@lambdatest'"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11"
+  }
+}
