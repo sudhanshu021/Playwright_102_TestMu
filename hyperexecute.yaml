@@ -3,12 +3,12 @@ globalTimeout: 60
 testSuiteTimeout: 30
 testSuiteStep: 30
 
-# These are HyperExecute runner VMs. The browser/OS matrix runs on TestMu AI.
-runson: linux
+# Match the provided sample runner; browsers/OS combinations run on TestMu AI.
+runson: win
 matrix:
   browserProject:
-    - "chrome:latest:Windows 11@lambdatest"
-    - "pw-firefox:latest:macOS Sonoma@lambdatest"
+    - cloud-chrome-windows11
+    - cloud-edge-windows10
 
 env:
   LT_USERNAME: ${{ .secrets.LT_USERNAME }}
@@ -21,6 +21,7 @@ cacheDirectories:
 
 pre:
   - npm ci --cache .npm-cache
+  - npx playwright install chromium
 
 testSuites:
   - npm run test:hyperexecute -- --project="$browserProject"

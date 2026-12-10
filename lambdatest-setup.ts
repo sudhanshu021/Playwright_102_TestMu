@@ -1,10 +1,39 @@
 import { test as base, expect } from '@playwright/test';
-import { chromium } from 'playwright';
+import { chromium, firefox, webkit } from 'playwright';
+
+const cloudProjects = new Map([
+  ['cloud-chrome-windows11', {
+    browserName: 'Chrome',
+    browserVersion: 'latest',
+    platform: 'Windows 11',
+  }],
+  ['cloud-edge-windows10', {
+    browserName: 'MicrosoftEdge',
+    browserVersion: 'latest',
+    platform: 'Windows 10',
+  }],
+]);
 
 const test = base.extend({
-  page: async ({ page }, use, testInfo) => {
-    if (!testInfo.project.name.includes('@lambdatest')) {
-      await use(page);
+  page: async ({}, use, testInfo) => {
+    const cloudProject = cloudProjects.get(testInfo.project.name);
+    if (!cloudProject) {
+      const browserName = testInfo.project.use.browserName;
+      const browser = browserName === 'firefox'
+        ? await firefox.launch()
+        : browserName === 'webkit'
+          ? await webkit.launch()
+          : await chromium.launch();
+
+      try {
+        const localPage = await browser.newPage({
+          viewport: testInfo.project.use.viewport,
+        });
+        await use(localPage);
+        await localPage.close();
+      } finally {
+        await browser.close();
+      }
       return;
     }
 
@@ -14,14 +43,11 @@ const test = base.extend({
       throw new Error('Set both LT_USERNAME and LT_ACCESS_KEY to run TestMu AI cloud projects.');
     }
 
-    const [browserName, browserVersion, platform] = testInfo.project.name
-      .split('@lambdatest')[0]
-      .split(':');
     const capabilities = {
-      browserName: browserName || 'Chrome',
-      browserVersion: browserVersion || 'latest',
+      browserName: cloudProject.browserName,
+      browserVersion: cloudProject.browserVersion,
       'LT:Options': {
-        platform: platform || 'Windows 11',
+        platform: cloudProject.platform,
         build: 'Playwright 102',
         name: testInfo.title,
         user: username,

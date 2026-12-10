@@ -7,14 +7,15 @@
     "test": "playwright test --project=chromium --project=firefox",
     "test:chromium": "playwright test --project=chromium",
     "test:hyperexecute": "playwright test --config=playwright.config.ts",
-    "test:cloud": "node -e \"if (!process.env.LT_USERNAME || !process.env.LT_ACCESS_KEY) throw new Error('Set LT_USERNAME and LT_ACCESS_KEY before running cloud tests')\" && playwright test --project='chrome:latest:Windows 11@lambdatest' --project='pw-firefox:latest:macOS Sonoma@lambdatest'"
+    "test:cloud": "node -e \"if (!process.env.LT_USERNAME || !process.env.LT_ACCESS_KEY) throw new Error('Set LT_USERNAME and LT_ACCESS_KEY before running cloud tests')\" && playwright test --project=cloud-chrome-windows11 --project=cloud-edge-windows10"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
-    "@playwright/test": "^1.65.2",
+    "@playwright/test": "1.59.0",
+    "playwright": "1.59.0",
     "@types/node": "^26.6.11"
   }
 }
